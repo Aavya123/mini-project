@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SkillBridge Campus - Student Skill Exchange Platform</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Top Navigation Header -->
+  <header class="app-header">
+    <div class="header-container">
+      <div class="brand" onclick="app.switchView('marketplace')">
+        <div class="brand-logo">⚡</div>
+        <div class="brand-text">
+          <span class="brand-title">SkillBridge</span>
+          <span class="brand-subtitle">CS & Tech Skill Exchange</span>
+        </div>
+      </div>
+
+      <nav class="nav-links">
+        <button class="nav-btn active" data-view="marketplace" onclick="app.switchView('marketplace')">
+          <span class="icon">🔍</span> Explore CS Skills
+        </button>
+        <button class="nav-btn" data-view="matchmaker" onclick="app.switchView('matchmaker')">
+          <span class="icon">✨</span> Smart Matcher
+          <span class="badge-pulse" id="match-badge">5 Matches</span>
+        </button>
+        <button class="nav-btn" data-view="requests" onclick="app.switchView('requests')">
+          <span class="icon">📬</span> Requests & Sessions
+          <span class="nav-badge" id="requests-count">2</span>
+        </button>
+        <button class="nav-btn" data-view="workshops" onclick="app.switchView('workshops')">
+          <span class="icon">🏆</span> Hackathons
+        </button>
+        <button class="nav-btn" data-view="profile" onclick="app.switchView('profile')">
+          <span class="icon">👤</span> My Profile
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <div class="karma-pill" title="Your Skill Credits (Earn by teaching, spend by learning)">
+          <span class="karma-icon">☯️</span>
+          <span class="karma-amount" id="user-karma">12</span>
+          <span class="karma-label">Karma</span>
+        </div>
+        <button class="btn btn-primary" onclick="app.openModal('post-skill-modal')">
+          <span class="icon">➕</span> Post CS Skill
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="app-main">
+    
+    <!-- Hero Banner -->
+    <section id="hero-banner" class="hero-section">
+      <div class="hero-content">
+        <div class="hero-badge">🎓 Computer Science Peer Network</div>
+        <h1 class="hero-title">Master Every CS Field. <br><span class="text-gradient">From AI to Web, Cloud & Security.</span></h1>
+        <p class="hero-subtitle">Exchange specialized Computer Science expertise directly with peer students. Trade Web Dev for Machine Learning, Data Engineering for Cybersecurity, or Mobile Dev for System Design!</p>
+        
+        <div class="hero-stats">
+          <div class="stat-card">
+            <div class="stat-num" id="stat-students">240+</div>
+            <div class="stat-desc">CS Student Engineers</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num" id="stat-skills">480+</div>
+            <div class="stat-desc">CS Fields & Skills</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num" id="stat-sessions">850</div>
+            <div class="stat-desc">Code Hours Swapped</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num">4.98 ★</div>
+            <div class="stat-desc">Avg Satisfaction</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 1: MARKETPLACE / EXPLORE -->
+    <section id="view-marketplace" class="view-section active">
+      <!-- Search & Filters Toolbar -->
+      <div class="toolbar">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="search-input" placeholder="Search Python, React, AI, SQL, Docker, LeetCode, Security, Rust..." oninput="app.filterMarketplace()">
+          <button class="btn-clear" id="search-clear" onclick="app.clearSearch()" style="display: none;">✕</button>
+        </div>
+
+        <div class="filter-group">
+          <select id="filter-type" class="select-filter" onchange="app.filterMarketplace()">
+            <option value="all">All Postings (Offers & Needs)</option>
+            <option value="offer">🟢 Offering (Available CS Tutors)</option>
+            <option value="seek">🔵 Seeking (Students Wanting Help)</option>
+          </select>
+
+          <select id="filter-mode" class="select-filter" onchange="app.filterMarketplace()">
+            <option value="all">Any Format</option>
+            <option value="Online">🌐 Online / Discord / Zoom</option>
+            <option value="In-Person">🏫 CS Lab / Campus</option>
+            <option value="Hybrid">🔀 Hybrid</option>
+          </select>
+
+          <select id="filter-level" class="select-filter" onchange="app.filterMarketplace()">
+            <option value="all">All Proficiency Levels</option>
+            <option value="Beginner">Beginner Friendly</option>
+            <option value="Intermediate">Intermediate</option>
+            <option value="Advanced">Advanced / Expert</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Comprehensive Computer Science Category Filter Pills -->
+      <div class="category-pills" id="category-pills">
+        <button class="pill active" data-category="all" onclick="app.setCategory('all')">✨ All CS Fields</button>
+        <button class="pill" data-category="Web & Full-Stack" onclick="app.setCategory('Web & Full-Stack')">🌐 Web & Full-Stack</button>
+        <button class="pill" data-category="AI & Machine Learning" onclick="app.setCategory('AI & Machine Learning')">🤖 AI & Machine Learning</button>
+        <button class="pill" data-category="Data & Databases" onclick="app.setCategory('Data & Databases')">🗄️ Data & Databases</button>
+        <button class="pill" data-category="DevOps & Cloud" onclick="app.setCategory('DevOps & Cloud')">☁️ DevOps & Cloud</button>
+        <button class="pill" data-category="Cybersecurity" onclick="app.setCategory('Cybersecurity')">🔐 Cybersecurity</button>
+        <button class="pill" data-category="Mobile App Dev" onclick="app.setCategory('Mobile App Dev')">📱 Mobile App Dev</button>
+        <button class="pill" data-category="Game Dev & 3D" onclick="app.setCategory('Game Dev & 3D')">🎮 Game Dev & 3D</button>
+        <button class="pill" data-category="Algorithms & Data Structures" onclick="app.setCategory('Algorithms & Data Structures')">⚡ Algorithms & Data Structures</button>
+        <button class="pill" data-category="Systems & Low-Level" onclick="app.setCategory('Systems & Low-Level')">⚙️ Systems (C++/Rust)</button>
+        <button class="pill" data-category="Languages & Other" onclick="app.setCategory('Languages & Other')">🗣️ Languages & Other</button>
+      </div>
+
+      <!-- Grid of Skill Exchange Cards -->
+      <div class="skills-grid" id="skills-grid">
+        <!-- Rendered dynamically by JavaScript -->
+      </div>
+    </section>
+
+    <!-- VIEW 2: SMART MATCHMAKER -->
+    <section id="view-matchmaker" class="view-section">
+      <div class="section-header">
+        <div class="section-badge">🤖 Algorithmic Reciprocal CS Engine</div>
+        <h2>Smart Reciprocal Skill Matches</h2>
+        <p>We paired your CS skills with students who want what you teach AND offer what you want to learn!</p>
+      </div>
+
+      <div class="matcher-container" id="matcher-container">
+        <!-- Matcher Cards rendered dynamically -->
+      </div>
+    </section>
+
+    <!-- VIEW 3: REQUESTS & SESSIONS -->
+    <section id="view-requests" class="view-section">
+      <div class="section-header">
+        <h2>Exchange Proposals & Active Sessions</h2>
+        <p>Track incoming requests, pending proposals, and upcoming code swap sessions.</p>
+      </div>
+
+      <div class="tab-subnav">
+        <button class="subtab-btn active" onclick="app.setRequestsTab('incoming')" id="tab-incoming">Incoming Requests <span class="badge-count" id="count-incoming">1</span></button>
+        <button class="subtab-btn" onclick="app.setRequestsTab('outgoing')" id="tab-outgoing">Sent Proposals <span class="badge-count" id="count-outgoing">1</span></button>
+        <button class="subtab-btn" onclick="app.setRequestsTab('accepted')" id="tab-accepted">Active Sessions <span class="badge-count" id="count-accepted">1</span></button>
+        <button class="subtab-btn" onclick="app.setRequestsTab('completed')" id="tab-completed">Completed History</button>
+      </div>
+
+      <div class="requests-list" id="requests-list">
+        <!-- Rendered dynamically -->
+      </div>
+    </section>
+
+    <!-- VIEW 4: HACKATHONS -->
+    <section id="view-workshops" class="view-section">
+      <div class="section-header">
+        <div class="section-badge">🏆 Build, compete, and find your team</div>
+        <h2>Campus Hackathons</h2>
+        <p>Discover upcoming competitions, review the challenge details, and reserve your place.</p>
+      </div>
+      <div class="toolbar">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input type="search" id="hackathon-search" placeholder="Search hackathons, technologies, or hosts..." oninput="app.filterHackathons()">
+          <button class="btn-clear" id="hackathon-search-clear" onclick="app.clearHackathonSearch()" style="display: none;">✕</button>
+        </div>
+        <div class="filter-group">
+          <select id="hackathon-type-filter" class="select-filter" onchange="app.filterHackathons()">
+            <option value="all">All Hackathon Types</option>
+            <option value="AI & Machine Learning">🤖 AI & Machine Learning</option>
+            <option value="Web & Full-Stack">🌐 Web & Full-Stack</option>
+            <option value="Data & Databases">🗄️ Data & Data Science</option>
+            <option value="DevOps & Cloud">☁️ Cloud & DevOps</option>
+            <option value="Cybersecurity">🔐 Cybersecurity</option>
+            <option value="Mobile App Dev">📱 Mobile App Development</option>
+            <option value="Game Dev & 3D">🎮 Game Development</option>
+            <option value="Blockchain & Web3">⛓️ Blockchain & Web3</option>
+            <option value="Social Impact">🌍 Social Impact</option>
+            <option value="Open Innovation">💡 Open Innovation</option>
+          </select>
+        </div>
+      </div>
+      <div class="skills-grid" id="workshops-grid"></div>
+    </section>
+
+    <!-- TEAM BUILDER CONTENT IS SHOWN IN THE MODAL BELOW -->
+
+    <!-- VIEW 5: USER PROFILE -->
+    <section id="view-profile" class="view-section">
+      <div class="profile-container">
+        <!-- Profile Hero Card -->
+        <div class="profile-hero-card">
+          <div class="profile-avatar-wrapper">
+            <div class="profile-avatar">👨‍💻</div>
+            <span class="online-indicator"></span>
+          </div>
+
+          <div class="profile-info-main">
+            <div class="profile-name-row">
+              <h2 id="profile-name">@alex_chen</h2>
+              <span class="badge-tag level-expert">Verified CS Engineer</span>
+              <span class="badge-tag level-intermediate">Senior, CS & AI</span>
+            </div>
+            <p class="profile-bio" id="profile-bio">Passionate about Full-Stack web development, Machine Learning algorithms, and system design. Eager to learn conversational French, acoustic guitar, and DevOps!</p>
+            <div class="profile-meta-row">
+              <span>🏫 Stanford CS Dept</span>
+              <span>📍 Campus CS Lab / Online</span>
+              <span>⭐ 4.98 (24 exchange reviews)</span>
+            </div>
+          </div>
+
+          <div class="profile-karma-box">
+            <div class="karma-number" id="profile-karma-val">12</div>
+            <div class="karma-sub">Karma Credits Available</div>
+            <button class="btn btn-outline btn-sm" onclick="app.openEditProfileModal()" style="margin-top: 10px;">✏️ Update Profile</button>
+            <button class="btn btn-outline btn-sm" onclick="app.openModal('post-skill-modal')" style="margin-top: 10px;">+ List CS Skill</button>
+          </div>
+        </div>
+
+        <!-- Skills Breakdown -->
+        <div class="profile-skills-grid">
+          <!-- Card 1: Skills I Teach -->
+          <div class="profile-section-card">
+            <div class="card-title-row">
+              <h3>🟢 CS Skills I Offer To Teach</h3>
+              <button class="btn btn-sm btn-ghost" onclick="app.openModal('post-skill-modal')">+ Add New</button>
+            </div>
+            <div class="skills-tag-list" id="my-offers-list">
+              <!-- Rendered dynamically -->
+            </div>
+          </div>
+
+          <!-- Card 2: Skills I Want to Learn -->
+          <div class="profile-section-card">
+            <div class="card-title-row">
+              <h3>🔵 CS Skills I Want To Learn</h3>
+              <button class="btn btn-sm btn-ghost" onclick="app.openModal('post-skill-modal')">+ Add New</button>
+            </div>
+            <div class="skills-tag-list" id="my-seeks-list">
+              <!-- Rendered dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Peer Reviews List -->
+        <div class="profile-reviews-section">
+          <h3>🌟 Peer Ratings & Code Exchange Feedback</h3>
+          <div class="reviews-list" id="reviews-list">
+            <div class="review-item">
+              <div class="review-header">
+                <span class="reviewer-name">@sofia_r</span>
+                <span class="review-stars">★★★★★</span>
+                <span class="review-date">3 days ago</span>
+              </div>
+              <p class="review-text">"@alex_chen is an incredible Python tutor! He broke down Pandas dataframes and visualization so clearly. Swapped for Figma prototyping!"</p>
+              <div class="review-tag">Swapped: Python Data Science 🔀 Figma UI/UX</div>
+            </div>
+
+            <div class="review-item">
+              <div class="review-header">
+                <span class="reviewer-name">@marcus_v</span>
+                <span class="review-stars">★★★★★</span>
+                <span class="review-date">1 week ago</span>
+              </div>
+              <p class="review-text">"Super patient and helpful. Helped me debug my React Async state management while I shared acoustic guitar chords."</p>
+              <div class="review-tag">Swapped: React Web Dev 🔀 Guitar Chords</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODALS -->
+
+  <!-- Modal: Build Hackathon Team -->
+  <div class="modal-overlay" id="team-builder-modal">
+    <div class="modal-box modal-lg">
+      <div class="modal-header">
+        <h3 id="team-builder-title">Find Hackathon Teammates</h3>
+        <button class="modal-close" onclick="app.closeModal('team-builder-modal')">✕</button>
+      </div>
+      <div id="team-builder-content"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Update Profile -->
+  <div class="modal-overlay" id="edit-profile-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Update Your Profile</h3>
+        <button class="modal-close" onclick="app.closeModal('edit-profile-modal')">✕</button>
+      </div>
+      <form onsubmit="app.handleSaveProfile(event)">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="edit-username">Username *</label>
+            <input type="text" id="edit-username" required placeholder="your_username">
+          </div>
+          <div class="form-group">
+            <label for="edit-name">Full Name *</label>
+            <input type="text" id="edit-name" required placeholder="Your name">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Choose Avatar</label>
+          <div class="avatar-picker-row" id="edit-avatar-picker">
+            <button type="button" class="avatar-opt selected" onclick="app.selectEditAvatar(this, '👨‍💻')">👨‍💻</button>
+            <button type="button" class="avatar-opt" onclick="app.selectEditAvatar(this, '👩‍🎨')">👩‍🎨</button>
+            <button type="button" class="avatar-opt" onclick="app.selectEditAvatar(this, '🎸')">🎸</button>
+            <button type="button" class="avatar-opt" onclick="app.selectEditAvatar(this, '👩‍🔬')">👩‍🔬</button>
+            <button type="button" class="avatar-opt" onclick="app.selectEditAvatar(this, '👨‍🏫')">👨‍🏫</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="edit-major">Major / Role</label>
+          <input type="text" id="edit-major" placeholder="Computer Science student">
+        </div>
+        <div class="form-group">
+          <label for="edit-bio">Bio</label>
+          <textarea id="edit-bio" rows="3" placeholder="Tell other students about yourself"></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="edit-github">GitHub</label>
+            <input type="text" id="edit-github" placeholder="github username">
+          </div>
+          <div class="form-group">
+            <label for="edit-discord">Discord</label>
+            <input type="text" id="edit-discord" placeholder="username#0000">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="app.closeModal('edit-profile-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Profile Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 1: Post New Skill -->
+  <div class="modal-overlay" id="post-skill-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>List a New CS Skill Offer or Request</h3>
+        <button class="modal-close" onclick="app.closeModal('post-skill-modal')">✕</button>
+      </div>
+      <form id="form-post-skill" onsubmit="app.handlePostSkill(event)">
+        <div class="form-group">
+          <label>Posting Type</label>
+          <div class="radio-toggle-group">
+            <label class="radio-btn">
+              <input type="radio" name="post_type" value="offer" checked>
+              <span>🟢 I want to TEACH this CS skill</span>
+            </label>
+            <label class="radio-btn">
+              <input type="radio" name="post_type" value="seek">
+              <span>🔵 I want to LEARN this CS skill</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Skill Title / Topic *</label>
+          <input type="text" id="post-title" required placeholder="e.g. PyTorch Deep Learning, Docker & Kubernetes, LeetCode Dynamic Programming">
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Computer Science Category *</label>
+            <select id="post-category" required>
+              <option value="Web & Full-Stack">🌐 Web & Full-Stack (React, Node, Next.js)</option>
+              <option value="AI & Machine Learning">🤖 AI & Machine Learning (PyTorch, TensorFlow, LLMs)</option>
+              <option value="Data & Databases">🗄️ Data & Databases (SQL, Spark, Tableau)</option>
+              <option value="DevOps & Cloud">☁️ DevOps & Cloud (Docker, AWS, K8s)</option>
+              <option value="Cybersecurity">🔐 Cybersecurity (Ethical Hacking, OWASP)</option>
+              <option value="Mobile App Dev">📱 Mobile App Dev (Flutter, React Native)</option>
+              <option value="Game Dev & 3D">🎮 Game Dev & 3D (Unity, Three.js, C#)</option>
+              <option value="Algorithms & Data Structures">⚡ Algorithms & Data Structures (LeetCode)</option>
+              <option value="Systems & Low-Level">⚙️ Systems (C++, Rust, Assembly)</option>
+              <option value="Languages & Other">🗣️ Languages & Other</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Proficiency / Level *</label>
+            <select id="post-level" required>
+              <option value="Beginner">Beginner Friendly</option>
+              <option value="Intermediate" selected>Intermediate</option>
+              <option value="Advanced">Advanced / Expert</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Exchange Mode *</label>
+            <select id="post-mode" required>
+              <option value="Online">🌐 Online (Discord / Zoom)</option>
+              <option value="In-Person">🏫 CS Lab / Campus</option>
+              <option value="Hybrid">🔀 Flexible / Hybrid</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Skill Sought / Offered in Return</label>
+            <input type="text" id="post-reciprocal" placeholder="e.g. Looking for Docker/AWS setup or Spanish practice">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Description & Session Expectations</label>
+          <textarea id="post-description" rows="3" placeholder="Briefly describe topics covered, prerequisites, hands-on coding exercises, and how you structure 45-min sessions."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>Skill Tags (Comma separated)</label>
+          <input type="text" id="post-tags" placeholder="e.g. Python, PyTorch, Neural Networks, Deep Learning">
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="app.closeModal('post-skill-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Publish Skill Listing</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 2: Propose Exchange Session -->
+  <div class="modal-overlay" id="propose-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Propose Skill Exchange</h3>
+        <button class="modal-close" onclick="app.closeModal('propose-modal')">✕</button>
+      </div>
+      <form id="form-propose" onsubmit="app.handleProposeExchange(event)">
+        <input type="hidden" id="propose-target-id">
+        <div class="proposal-recipient-card" id="proposal-recipient-info">
+          <!-- Filled dynamically -->
+        </div>
+
+        <div class="form-group">
+          <label>Exchange Skill Reciprocity *</label>
+          <input type="text" id="propose-topic" required placeholder="e.g., I teach you PyTorch in exchange for Docker DevOps help">
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Proposed Date *</label>
+            <input type="date" id="propose-date" required>
+          </div>
+
+          <div class="form-group">
+            <label>Proposed Time *</label>
+            <input type="time" id="propose-time" required>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Session Duration</label>
+            <select id="propose-duration">
+              <option value="30 mins">30 Minutes</option>
+              <option value="45 mins" selected>45 Minutes (Recommended)</option>
+              <option value="60 mins">60 Minutes</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Exchange Format</label>
+            <select id="propose-format">
+              <option value="Online Virtual Studio">🌐 Virtual Studio Workspace</option>
+              <option value="Campus CS Lab Room 104">🏫 CS Computer Lab</option>
+              <option value="Library Quiet Study Room">📚 Library Room 3B</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Custom Message / Note to Partner</label>
+          <textarea id="propose-message" rows="3" placeholder="Hey! I saw your post and I'd love to exchange skills. I am free this weekday afternoon!"></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="app.closeModal('propose-modal')">Cancel</button>
+          <button type="submit" class="btn btn-success">🚀 Send Proposal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 3: Quick Direct Chat -->
+  <div class="modal-overlay" id="chat-modal">
+    <div class="modal-box modal-lg">
+      <div class="modal-header">
+        <div class="chat-user-title">
+          <span class="chat-avatar" id="chat-modal-avatar">👩‍🎨</span>
+          <div>
+            <h3 id="chat-modal-name">@sofia_r</h3>
+            <span class="text-sub" id="chat-modal-status">Online • Senior, CS & Web Design</span>
+          </div>
+        </div>
+        <button class="modal-close" onclick="app.closeModal('chat-modal')">✕</button>
+      </div>
+
+      <div class="direct-chat-body" id="direct-chat-messages">
+        <!-- Direct chat messages -->
+      </div>
+
+      <div class="direct-chat-footer">
+        <input type="text" id="direct-chat-input" placeholder="Type your message to schedule or ask questions..." onkeypress="if(event.key==='Enter') app.sendDirectMessage()">
+        <button class="btn btn-primary" onclick="app.sendDirectMessage()">Send</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 4: Finish Session & Award Karma -->
+  <div class="modal-overlay" id="finish-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Complete Session & Leave Review</h3>
+        <button class="modal-close" onclick="app.closeModal('finish-modal')">✕</button>
+      </div>
+      <form onsubmit="app.handleFinishSession(event)">
+        <div class="congrats-banner">
+          <div class="congrats-icon">🎉</div>
+          <h4>Great Code Swap!</h4>
+          <p>You completed a 45-minute exchange session. <strong>+1 Karma Credit</strong> has been awarded to both partners!</p>
+        </div>
+
+        <div class="form-group">
+          <label>Rate Your Partner's Teaching & CS Skill Exchange</label>
+          <div class="star-rating-selector" id="star-selector">
+            <span onclick="app.setRating(1)">★</span>
+            <span onclick="app.setRating(2)">★</span>
+            <span onclick="app.setRating(3)">★</span>
+            <span onclick="app.setRating(4)">★</span>
+            <span onclick="app.setRating(5)" class="selected">★</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Public Feedback / Testimonial</label>
+          <textarea id="finish-review-text" rows="3" required placeholder="Write a brief review highlighting what you learned and how helpful your partner was..."></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-success btn-block">⭐ Submit Review & Finalize Session</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Notification Toast -->
+  <div id="toast" class="toast-container"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

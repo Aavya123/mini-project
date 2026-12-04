@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SkillBridge Campus - Student Login & Gateway</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #070a12;
+      --card-bg: rgba(18, 26, 43, 0.75);
+      --primary: #06b6d4;
+      --secondary: #6366f1;
+      --emerald: #10b981;
+      --rose: #f43f5e;
+      --amber: #f59e0b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(255, 255, 255, 0.1);
+      --glow: rgba(6, 182, 212, 0.25);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    #constellation-canvas { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+
+    .glow-orb-1 {
+      position: absolute; top: -10%; left: -10%; width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(6, 182, 212, 0.18) 0%, transparent 70%);
+      pointer-events: none; z-index: 0;
+    }
+    .glow-orb-2 {
+      position: absolute; bottom: -10%; right: -10%; width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.18) 0%, transparent 70%);
+      pointer-events: none; z-index: 0;
+    }
+
+    .login-wrapper {
+      position: relative; z-index: 10; width: 100%; max-width: 1050px; margin: 20px;
+      display: grid; grid-template-columns: 1fr 420px; gap: 30px; perspective: 1000px;
+    }
+
+    .glass-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border); border-radius: 28px; padding: 40px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7), 0 0 30px var(--glow);
+      transition: transform 0.1s ease-out;
+    }
+
+    .login-brand { display: flex; align-items: center; gap: 14px; margin-bottom: 30px; }
+    .brand-icon {
+      width: 50px; height: 50px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      border-radius: 16px; display: flex; align-items: center; justify-content: center;
+      font-size: 1.6rem; box-shadow: 0 0 20px var(--glow);
+    }
+    .brand-title { font-size: 1.5rem; font-weight: 800; background: linear-gradient(135deg, #ffffff, #cbd5e1); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .brand-subtitle { font-size: 0.75rem; color: var(--primary); font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
+
+    .auth-tabs { display: flex; gap: 8px; background: rgba(15, 23, 42, 0.7); padding: 6px; border-radius: 16px; border: 1px solid var(--border); margin-bottom: 28px; }
+    .tab-btn { flex: 1; background: transparent; border: none; color: var(--muted); font-family: inherit; font-size: 0.9rem; font-weight: 700; padding: 10px; border-radius: 12px; cursor: pointer; transition: all 0.25s ease; display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .tab-btn.active { background: linear-gradient(135deg, rgba(6, 182, 212, 0.25), rgba(99, 102, 241, 0.25)); color: white; border: 1px solid rgba(6, 182, 212, 0.4); box-shadow: 0 4px 15px rgba(6, 182, 212, 0.2); }
+
+    .form-group { margin-bottom: 20px; }
+    .form-group label { display: block; font-size: 0.85rem; font-weight: 700; color: var(--muted); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .input-wrapper { position: relative; }
+    .input-icon { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); font-size: 1.1rem; color: var(--primary); font-weight: 800; }
+    .form-input { width: 100%; background: #111827; border: 1px solid var(--border); color: white; font-family: inherit; font-size: 0.95rem; padding: 14px 16px 14px 44px; border-radius: 14px; outline: none; transition: all 0.25s ease; }
+    .form-input:focus { border-color: var(--primary); box-shadow: 0 0 20px var(--glow); }
+
+    .avatar-picker-label { font-size: 0.85rem; font-weight: 700; color: var(--muted); margin-bottom: 8px; text-transform: uppercase; }
+    .avatar-picker-row { display: flex; gap: 10px; margin-bottom: 20px; }
+    .avatar-opt { width: 46px; height: 46px; border-radius: 50%; background: #1e293b; border: 2px solid var(--border); font-size: 1.4rem; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s ease; }
+    .avatar-opt.selected, .avatar-opt:hover { border-color: var(--primary); transform: scale(1.15); background: rgba(6, 182, 212, 0.2); }
+
+    .btn-submit { width: 100%; padding: 14px; background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; border: none; font-family: inherit; font-size: 1rem; font-weight: 800; border-radius: 14px; cursor: pointer; box-shadow: 0 4px 20px rgba(6, 182, 212, 0.35); transition: all 0.25s ease; display: flex; align-items: center; justify-content: center; gap: 10px; }
+    .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(6, 182, 212, 0.5); }
+
+    .demo-login-box { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--border); }
+    .demo-title { font-size: 0.8rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 12px; text-align: center; }
+    .persona-buttons { display: flex; gap: 10px; }
+    .persona-btn { flex: 1; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border); color: var(--text); padding: 8px 10px; border-radius: 12px; font-size: 0.78rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: all 0.2s ease; }
+    .persona-btn:hover { background: rgba(6, 182, 212, 0.15); border-color: var(--primary); }
+
+    .id-pass-container { display: flex; flex-direction: column; justify-content: center; }
+    .id-card { background: linear-gradient(135deg, rgba(30, 41, 59, 0.85), rgba(15, 23, 42, 0.95)); border: 1px solid var(--primary); border-radius: 24px; padding: 30px; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.8), 0 0 25px var(--glow); position: relative; overflow: hidden; }
+    .id-card::before { content: 'STUDENT PASS'; position: absolute; top: 15px; right: -25px; background: var(--emerald); color: black; font-weight: 800; font-size: 0.65rem; padding: 4px 30px; transform: rotate(35deg); }
+
+    .pass-header { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
+    .pass-avatar { width: 70px; height: 70px; border-radius: 50%; background: linear-gradient(135deg, #1e293b, #334155); font-size: 2.2rem; display: flex; align-items: center; justify-content: center; border: 3px solid var(--primary); box-shadow: 0 0 15px var(--glow); }
+    .pass-name { font-size: 1.3rem; font-weight: 800; color: white; }
+    .pass-univ { font-size: 0.8rem; color: var(--primary); font-weight: 600; }
+
+    .pass-chip-row { display: flex; justify-content: space-between; align-items: center; background: rgba(15, 23, 42, 0.8); padding: 10px 14px; border-radius: 12px; margin-bottom: 16px; border: 1px solid var(--border); }
+    .pass-chip { font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: var(--amber); font-weight: 700; }
+    .pass-karma { font-size: 0.8rem; font-weight: 800; color: var(--emerald); }
+
+    .pass-skills { display: flex; flex-direction: column; gap: 8px; }
+    .pass-skill-tag { background: rgba(6, 182, 212, 0.12); border: 1px solid rgba(6, 182, 212, 0.25); color: var(--primary); font-size: 0.8rem; font-weight: 700; padding: 6px 12px; border-radius: 8px; display: flex; justify-content: space-between; }
+    .live-dot { width: 8px; height: 8px; background: var(--emerald); border-radius: 50%; display: inline-block; box-shadow: 0 0 8px var(--emerald); }
+
+    @media (max-width: 900px) { .login-wrapper { grid-template-columns: 1fr; } .id-pass-container { display: none; } }
+  </style>
+</head>
+<body>
+
+  <!-- Background Canvas -->
+  <canvas id="constellation-canvas"></canvas>
+  <div class="glow-orb-1"></div>
+  <div class="glow-orb-2"></div>
+
+  <div class="login-wrapper" id="login-card-wrapper">
+    <div class="glass-card">
+      <div class="login-brand">
+        <div class="brand-icon">⚡</div>
+        <div>
+          <span class="brand-title">SkillBridge</span>
+          <span class="brand-subtitle">Campus Skill Exchange Gateway</span>
+        </div>
+      </div>
+
+      <div class="auth-tabs">
+        <button class="tab-btn active" id="tab-login" onclick="switchAuthTab('login')">🔑 Login with Email</button>
+        <button class="tab-btn" id="tab-register" onclick="switchAuthTab('register')">✨ Create Username</button>
+      </div>
+
+      <form id="auth-form" onsubmit="handleAuthSubmit(event)">
+        <div class="form-group">
+          <label>Email address</label>
+          <div class="input-wrapper">
+            <span class="input-icon">@</span>
+            <input type="email" id="input-username" class="form-input" required autocomplete="username" placeholder="Enter your email address" oninput="updatePassPreview()">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Password</label>
+          <div class="input-wrapper">
+            <span class="input-icon">🔒</span>
+            <input type="password" id="input-password" class="form-input" required placeholder="••••••••••••" value="password123">
+          </div>
+        </div>
+
+        <div id="register-fields" style="display: none;">
+          <div class="avatar-picker-label">Select Avatar Emoji</div>
+          <div class="avatar-picker-row">
+            <div class="avatar-opt selected" onclick="selectAvatar(this, '👨‍💻')">👨‍💻</div>
+            <div class="avatar-opt" onclick="selectAvatar(this, '👩‍🎨')">👩‍🎨</div>
+            <div class="avatar-opt" onclick="selectAvatar(this, '🎸')">🎸</div>
+            <div class="avatar-opt" onclick="selectAvatar(this, '👩‍🔬')">👩‍🔬</div>
+            <div class="avatar-opt" onclick="selectAvatar(this, '👨‍🏫')">👨‍🏫</div>
+          </div>
+
+          <div class="form-group">
+            <label>Primary Skill You Can Teach</label>
+            <div class="input-wrapper">
+              <span class="input-icon">🟢</span>
+              <input type="text" id="input-teach" class="form-input" placeholder="e.g. Python Data Science" value="Python Data Science" oninput="updatePassPreview()">
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-submit" id="btn-submit-text">🚀 Enter Campus Exchange</button>
+      </form>
+
+      <div class="demo-login-box">
+        <div class="demo-title">⚡ Quick One-Click Usernames</div>
+        <div class="persona-buttons">
+          <button class="persona-btn" onclick="quickLogin('alex_chen', '👨‍💻')">👨‍💻 @alex_chen</button>
+          <button class="persona-btn" onclick="quickLogin('sofia_r', '👩‍🎨')">👩‍🎨 @sofia_r</button>
+          <button class="persona-btn" onclick="quickLogin('marcus_v', '🎸')">🎸 @marcus_v</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="id-pass-container">
+      <div class="id-card" id="pass-card">
+        <div class="pass-header">
+          <div class="pass-avatar" id="pass-avatar-display">👨‍💻</div>
+          <div>
+            <div class="pass-name" id="pass-name-display">@alex_chen</div>
+            <div class="pass-univ" id="pass-univ-display">Verified Student Swapper</div>
+          </div>
+        </div>
+
+        <div class="pass-chip-row">
+          <span class="pass-chip">CARD ID: SKILL-9824</span>
+          <span class="pass-karma">☯️ 12 Karma Credits</span>
+        </div>
+
+        <div class="pass-skills">
+          <div class="pass-skill-tag">
+            <span>🟢 Offering: <strong id="pass-teach-display">Python Data Science</strong></span>
+            <span class="live-dot"></span>
+          </div>
+          <div class="pass-skill-tag" style="background: rgba(99, 102, 241, 0.12); border-color: rgba(99, 102, 241, 0.25); color: #818cf8;">
+            <span>🔵 Seeking: <strong>Conversational French</strong></span>
+            <span class="live-dot" style="background:#818cf8; box-shadow:0 0 8px #818cf8;"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('constellation-canvas');
+    const ctx = canvas.getContext('2d');
+    let width, height, nodes = [];
+    const skillLabels = ['Python', 'French', 'React', 'Figma', 'Guitar', 'Calculus', 'Organic Chem', 'Public Speaking', 'SQL', 'Data Science', 'Machine Learning'];
+
+    function initCanvas() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+      nodes = [];
+      for (let i = 0; i < 28; i++) {
+        nodes.push({
+          x: Math.random() * width, y: Math.random() * height,
+          vx: (Math.random() - 0.5) * 0.6, vy: (Math.random() - 0.5) * 0.6,
+          radius: Math.random() * 3 + 2, label: skillLabels[i % skillLabels.length]
+        });
+      }
+    }
+
+    let mouseX = -1000, mouseY = -1000;
+    window.addEventListener('mousemove', (e) => {
+      mouseX = e.clientX; mouseY = e.clientY;
+      const card = document.getElementById('login-card-wrapper');
+      const centerX = window.innerWidth / 2, centerY = window.innerHeight / 2;
+      card.style.transform = `rotateX(${(e.clientY - centerY) / 60}deg) rotateY(${(centerX - e.clientX) / 60}deg)`;
+    });
+
+    function drawConstellation() {
+      ctx.clearRect(0, 0, width, height);
+      for (let i = 0; i < nodes.length; i++) {
+        for (let j = i + 1; j < nodes.length; j++) {
+          const dx = nodes[i].x - nodes[j].x, dy = nodes[i].y - nodes[j].y, dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < 160) {
+            ctx.beginPath(); ctx.moveTo(nodes[i].x, nodes[i].y); ctx.lineTo(nodes[j].x, nodes[j].y);
+            ctx.strokeStyle = `rgba(6, 182, 212, ${0.25 * (1 - dist / 160)})`; ctx.lineWidth = 1; ctx.stroke();
+          }
+        }
+      }
+
+      nodes.forEach(node => {
+        node.x += node.vx; node.y += node.vy;
+        if (node.x < 0 || node.x > width) node.vx *= -1;
+        if (node.y < 0 || node.y > height) node.vy *= -1;
+        const dx = node.x - mouseX, dy = node.y - mouseY, dist = Math.sqrt(dx * dx + dy * dy);
+
+        ctx.beginPath();
+        ctx.arc(node.x, node.y, dist < 100 ? node.radius * 2 : node.radius, 0, Math.PI * 2);
+        ctx.fillStyle = dist < 100 ? '#06b6d4' : 'rgba(148, 163, 184, 0.6)'; ctx.fill();
+
+        if (dist < 140) {
+          ctx.font = '11px Plus Jakarta Sans'; ctx.fillStyle = 'rgba(6, 182, 212, 0.9)';
+          ctx.fillText(node.label, node.x + 10, node.y + 4);
+        }
+      });
+      requestAnimationFrame(drawConstellation);
+    }
+
+    window.addEventListener('resize', initCanvas);
+    initCanvas(); drawConstellation();
+
+    let selectedEmoji = '👨‍💻';
+    function switchAuthTab(mode) {
+      document.getElementById('tab-login').classList.toggle('active', mode === 'login');
+      document.getElementById('tab-register').classList.toggle('active', mode === 'register');
+      document.getElementById('register-fields').style.display = mode === 'register' ? 'block' : 'none';
+      document.getElementById('btn-submit-text').innerHTML = mode === 'register' ? '⚡ Create Swapper Account' : '🚀 Enter Campus Exchange';
+    }
+
+    function selectAvatar(element, emoji) {
+      document.querySelectorAll('.avatar-opt').forEach(el => el.classList.remove('selected'));
+      element.classList.add('selected'); selectedEmoji = emoji;
+      document.getElementById('pass-avatar-display').textContent = emoji;
+    }
+
+    function updatePassPreview() {
+      const email = document.getElementById('input-username').value;
+      const username = email.split('@')[0].replace(/^@/, '');
+      const teachInput = document.getElementById('input-teach').value;
+      document.getElementById('pass-name-display').textContent = username ? `@${username.replace(/^@/, '')}` : '@alex_chen';
+      document.getElementById('pass-teach-display').textContent = teachInput || 'Python Data Science';
+    }
+
+    function quickLogin(username, avatar) {
+      document.getElementById('input-username').value = `${username}@skillbridge.demo`;
+      selectedEmoji = avatar;
+      document.getElementById('pass-avatar-display').textContent = avatar;
+      updatePassPreview();
+      handleAuthSubmit(new Event('submit'));
+    }
+
+    function handleAuthSubmit(event) {
+      event.preventDefault();
+      const email = document.getElementById('input-username').value.trim();
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(email)) {
+        alert('Please enter a valid email address containing @.');
+        return;
+      }
+      const username = email.split('@')[0];
+      alert(`Welcome back, @${username.replace(/^@/, '')}! Redirecting to skill marketplace...`);
+      window.location.href = 'index.html';
+    }
+  </script>
+</body>
+</html>

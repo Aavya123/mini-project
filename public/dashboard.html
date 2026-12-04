@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard - Skill Exchange</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<nav>
+
+    <h2>🎓 Skill Exchange</h2>
+
+    <button onclick="logout()">
+        Logout
+    </button>
+
+</nav>
+
+<div class="dashboard">
+
+    <h1>Student Dashboard</h1>
+
+    <h2>
+        Welcome, <span id="studentName"></span> 👋
+    </h2>
+
+    <hr>
+
+    
+
+    <h2>➕ Add Your Skill</h2>
+
+    <input
+        type="text"
+        id="skillName"
+        placeholder="Example: Java"
+    >
+
+    <input
+        type="text"
+        id="description"
+        placeholder="Example: I can teach Java basics"
+    >
+
+    <button onclick="addSkill()">
+        Add Skill
+    </button>
+
+    <hr>
+
+    <!-- SEARCH -->
+
+    <h2>🔍 Find a Skill</h2>
+
+    <input
+        type="text"
+        id="searchSkill"
+        placeholder="Search Java, Python, HTML..."
+    >
+
+    <button onclick="searchSkills()">
+        Search
+    </button>
+
+    <button onclick="loadSkills()">
+        Show All
+    </button>
+
+    <div id="skills"></div>
+
+    <hr>
+
+    <!-- REQUESTS -->
+
+    <h2>📩 Learning Requests</h2>
+
+    <button onclick="loadRequests()">
+        View Requests
+    </button>
+
+    <div id="requests"></div>
+
+</div>
+
+<script src="script.js"></script>
+
+</body>
+</html>
